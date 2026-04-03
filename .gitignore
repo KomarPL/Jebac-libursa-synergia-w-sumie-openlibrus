@@ -10,6 +10,7 @@ ENV/
 # --- Database (Private Data) ---
 *.db
 *.sqlite3
+*.key
 
 # --- Kivy Specific ---
 .kivy/
