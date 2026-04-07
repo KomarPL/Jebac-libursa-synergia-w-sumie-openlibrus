@@ -44,6 +44,7 @@ google-services.json
 *.log
 .DS_Store
 Thumbs.db
+.claude/
 
 # --- Android Profiling ---
 *.hprof
