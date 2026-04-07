@@ -1,11 +1,9 @@
-from httpx import get
 from kivy.app import App
 from kivy.uix.label import Label
 from kivy.uix.screenmanager import ScreenManager
-from librus_apix.grades import get_grades
 
-from src.login import LoginScreen
 from src.networking import check_session_status
+from src.views import GradesView, LoginScreen
 
 
 class LibrusApp(App):
@@ -14,11 +12,6 @@ class LibrusApp(App):
         status, client = check_session_status()
         if status:
             sm.add_widget(Label(text="ZALOGOWANO POMYSLNIE"))
-            print("""
-
-                  POSZLO
-
-                  """)
         else:
             sm.add_widget(LoginScreen(name="Login"))
 

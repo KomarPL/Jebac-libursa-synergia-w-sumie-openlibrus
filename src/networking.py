@@ -7,7 +7,9 @@ from kivy.app import App
 from librus_apix.client import Token, new_client
 from librus_apix.grades import get_grades
 from librus_apix.schedule import get_schedule
+from librus_apix.student_information import get_student_information
 from librus_apix.timetable import get_timetable
+from librus_apix.notifications import
 
 PATH = ""
 
@@ -80,7 +82,7 @@ def download_grades(client, mode):
 
 def download_user_info(client):
     try:
-        info = student_info(client)
+        info = get_student_information(client)
         return info
 
     except Exception as e:
