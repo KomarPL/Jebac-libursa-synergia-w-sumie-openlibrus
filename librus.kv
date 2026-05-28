@@ -1,4 +1,23 @@
 #:kivy 2.3.1
+
+<AvgMethodButton>:
+    font_size: '14sp'
+    bold: True
+    color: 0.9, 0.9, 0.9, 1
+    size_hint_y: None
+    height: dp(40)
+    padding: '16dp', '10dp'
+    text_size: self.size
+    halign: 'left'
+    valign: 'middle'
+    canvas.before:
+        Color:
+            rgba: (0.18, 0.42, 0.32, 1) if self.state == 'down' else (0.22, 0.22, 0.22, 1)
+        RoundedRectangle:
+            size: self.size
+            pos: self.pos
+            radius: [8,]
+
 <LoginScreen>:
     BoxLayout:
         orientation: 'vertical'
@@ -19,7 +38,7 @@
         TextInput:
             id: password_input
             hint_text: "Hasło"
-            password: True  # Ukrywa znaki
+            password: True
             multiline: False
             size_hint_y: None
             height: '40dp'
@@ -29,3 +48,409 @@
             size_hint_y: None
             height: '50dp'
             on_release: root.login(login_input.text, password_input.text)
+
+<GradesView>:
+    FloatLayout:
+        # ── Main content area ──
+        BoxLayout:
+            orientation: 'vertical'
+            size_hint: 1, 1
+            pos_hint: {'x': 0, 'y': 0}
+            canvas.before:
+                Color:
+                    rgba: 0.08, 0.08, 0.08, 1
+                Rectangle:
+                    size: self.size
+                    pos: self.pos
+
+            # ── Top bar ──
+            BoxLayout:
+                orientation: 'horizontal'
+                size_hint_y: None
+                height: dp(52)
+                padding: '12dp', '0dp'
+                spacing: '8dp'
+                canvas.before:
+                    Color:
+                        rgba: 0.12, 0.12, 0.12, 1
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+                Label:
+                    text: "MOJE OCENY"
+                    font_size: '20sp'
+                    bold: True
+                    color: 0.9, 0.9, 0.9, 1
+                    halign: 'left'
+                    valign: 'middle'
+                    size_hint_x: 0.8
+                    text_size: self.size
+                Button:
+                    text: "[=]"
+                    font_size: '18sp'
+                    bold: True
+                    color: 0.75, 0.75, 0.75, 1
+                    size_hint_x: 0.2
+                    background_color: 0.22, 0.22, 0.22, 1
+                    background_normal: ''
+                    on_release: root.toggle_settings()
+
+            # ── Content (scrollable subject list) ──
+            ScrollView:
+                size_hint_y: 0.92
+                GridLayout:
+                    id: subjects_container
+                    cols: 1
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: "6dp"
+                    padding: "10dp"
+
+            # ── Bottom navigation bar ──
+            BoxLayout:
+                id: bottom_bar
+                size_hint_y: None
+                height: dp(56)
+                spacing: '0dp'
+                padding: '4dp', '2dp'
+                canvas.before:
+                    Color:
+                        rgba: 0.1, 0.1, 0.1, 1
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+
+                BottomTab:
+                    icon_text: "5"
+                    tab_name: "Oceny"
+                    on_release: root.on_tab_select("grades")
+
+                BottomTab:
+                    icon_text: "[]"
+                    tab_name: "Plan"
+                    on_release: root.on_tab_select("timetable")
+
+                BottomTab:
+                    icon_text: "!"
+                    tab_name: "Terminarz"
+                    on_release: root.on_tab_select("schedule")
+
+                BottomTab:
+                    icon_text: "v"
+                    tab_name: "Obecnosc"
+                    on_release: root.on_tab_select("attendance")
+
+                BottomTab:
+                    icon_text: "@"
+                    tab_name: "Wiadomosci"
+                    on_release: root.on_tab_select("messages")
+
+        # ── Settings dismiss ──
+        _DismissArea:
+            id: settings_dismiss
+            size_hint: 0, 0
+            pos_hint: {'x': 0, 'y': 0}
+            opacity: 0
+            on_release: root._hide_settings()
+
+        # ── Settings panel ──
+        BoxLayout:
+            id: settings_panel
+            orientation: 'vertical'
+            size_hint: 0.92, None
+            height: dp(420)
+            pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+            opacity: 0
+            padding: '18dp'
+            spacing: '8dp'
+            canvas.before:
+                Color:
+                    rgba: 0.13, 0.13, 0.13, 1
+                RoundedRectangle:
+                    size: self.size
+                    pos: self.pos
+                    radius: [16,]
+
+            # ── Title ──
+            BoxLayout:
+                orientation: 'horizontal'
+                size_hint_y: None
+                height: dp(36)
+                Label:
+                    text: "[=]  Ustawienia"
+                    font_size: '18sp'
+                    bold: True
+                    color: 0.9, 0.9, 0.9, 1
+                    halign: 'left'
+                    valign: 'middle'
+                    text_size: self.size
+
+            # ── Separator ──
+            Label:
+                text: ''
+                size_hint_y: None
+                height: dp(1)
+                canvas.before:
+                    Color:
+                        rgba: 0.25, 0.25, 0.25, 1
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+
+            # ── Section: Average method ──
+            Label:
+                text: "Sposób obliczania średniej"
+                font_size: '13sp'
+                bold: True
+                color: 0.55, 0.55, 0.55, 1
+                size_hint_y: None
+                height: dp(22)
+                halign: 'left'
+                valign: 'middle'
+                text_size: self.size
+
+            GridLayout:
+                id: avg_method_buttons
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: '5dp'
+
+                AvgMethodButton:
+                    text: "  Lepsza ocena"
+                    method_value: "better"
+                    on_release: root.on_avg_method_change(self.method_value)
+
+                AvgMethodButton:
+                    text: "  Druga ocena"
+                    method_value: "second"
+                    on_release: root.on_avg_method_change(self.method_value)
+
+                AvgMethodButton:
+                    text: "  Obie poprawione oceny"
+                    method_value: "both_improved"
+                    on_release: root.on_avg_method_change(self.method_value)
+
+            # ── Separator ──
+            Label:
+                text: ''
+                size_hint_y: None
+                height: dp(1)
+                canvas.before:
+                    Color:
+                        rgba: 0.25, 0.25, 0.25, 1
+                    Rectangle:
+                        size: self.size
+                        pos: self.pos
+
+            # ── Section: Grade interpretation ──
+            Label:
+                text: "Interpretacja ocen"
+                font_size: '13sp'
+                bold: True
+                color: 0.55, 0.55, 0.55, 1
+                size_hint_y: None
+                height: dp(22)
+                halign: 'left'
+                valign: 'middle'
+                text_size: self.size
+
+            # ── Plus value row ──
+            BoxLayout:
+                orientation: 'horizontal'
+                size_hint_y: None
+                height: dp(40)
+                spacing: '8dp'
+                Label:
+                    text: "+"
+                    font_size: '18sp'
+                    bold: True
+                    color: 0, 0.9, 0.45, 1
+                    size_hint_x: 0.12
+                    halign: 'center'
+                    valign: 'middle'
+                Label:
+                    text: "Wartość dodawana:"
+                    font_size: '13sp'
+                    color: 0.7, 0.7, 0.7, 1
+                    size_hint_x: 0.38
+                    halign: 'left'
+                    valign: 'middle'
+                    text_size: self.size
+                TextInput:
+                    id: plus_value_input
+                    text: "0.50"
+                    font_size: '15sp'
+                    bold: True
+                    color: 0, 0.9, 0.45, 1
+                    size_hint_x: 0.3
+                    halign: 'center'
+                    valign: 'center'
+                    multiline: False
+                    background_color: 0.18, 0.18, 0.18, 1
+                    background_normal: ''
+                    padding: '8dp', '8dp'
+                    on_text_validate: root.on_plus_text_input(self.text)
+                    on_text: root.on_plus_text_input(self.text)
+                Label:
+                    text: "+"
+                    font_size: '14sp'
+                    color: 0.4, 0.4, 0.4, 1
+                    size_hint_x: 0.2
+
+            # ── Minus value row ──
+            BoxLayout:
+                orientation: 'horizontal'
+                size_hint_y: None
+                height: dp(40)
+                spacing: '8dp'
+                Label:
+                    text: "-"
+                    font_size: '18sp'
+                    bold: True
+                    color: 1, 0.35, 0.35, 1
+                    size_hint_x: 0.12
+                    halign: 'center'
+                    valign: 'middle'
+                Label:
+                    text: "Wartość odejmowania:"
+                    font_size: '13sp'
+                    color: 0.7, 0.7, 0.7, 1
+                    size_hint_x: 0.38
+                    halign: 'left'
+                    valign: 'middle'
+                    text_size: self.size
+                TextInput:
+                    id: minus_value_input
+                    text: "-0.25"
+                    font_size: '15sp'
+                    bold: True
+                    color: 1, 0.35, 0.35, 1
+                    size_hint_x: 0.3
+                    halign: 'center'
+                    valign: 'center'
+                    multiline: False
+                    background_color: 0.18, 0.18, 0.18, 1
+                    background_normal: ''
+                    padding: '8dp', '8dp'
+                    on_text_validate: root.on_minus_text_input(self.text)
+                    on_text: root.on_minus_text_input(self.text)
+                Label:
+                    text: "-"
+                    font_size: '14sp'
+                    color: 0.4, 0.4, 0.4, 1
+                    size_hint_x: 0.2
+
+            # ── Hint ──
+            Label:
+                text: "Naciśnij Enter aby zatwierdzić"
+                font_size: '10sp'
+                color: 0.4, 0.4, 0.4, 1
+                size_hint_y: None
+                height: dp(16)
+                halign: 'center'
+                valign: 'middle'
+
+        # ── Detail dismiss ──
+        _DismissArea:
+            id: dismiss_area
+            size_hint: 0, 0
+            pos_hint: {'x': 0, 'y': 0}
+            opacity: 0
+            on_release: root._hide_detail()
+
+        # ── Detail overlay ──
+        BoxLayout:
+            id: detail_overlay
+            orientation: 'vertical'
+            size_hint: 0.94, 0.8
+            pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+            opacity: 0
+            padding: "0dp"
+            spacing: "0dp"
+            canvas.before:
+                Color:
+                    rgba: 0.12, 0.12, 0.12, 1
+                RoundedRectangle:
+                    size: self.size
+                    pos: self.pos
+                    radius: [16,]
+
+<GradeLabel>:
+    font_size: '12sp'
+    color: 0.55, 0.8, 0.65, 1
+    text_size: self.size
+    halign: 'center'
+    valign: 'middle'
+    bold: True
+
+<GradeRow>:
+    orientation: 'horizontal'
+    size_hint_y: None
+    height: '42dp'
+    padding: '10dp'
+    spacing: '8dp'
+    canvas.before:
+        Color:
+            rgba: 0.16, 0.16, 0.16, 1
+        RoundedRectangle:
+            size: self.size
+            pos: self.pos
+            radius: [6,]
+    Label:
+        text: root.grade
+        font_size: '15sp'
+        bold: True
+        color: 0, 0.9, 0.45, 1
+        size_hint_x: 0.1
+        text_size: self.size
+        halign: 'center'
+        valign: 'middle'
+    Label:
+        text: root.category
+        font_size: '11sp'
+        color: 0.8, 0.8, 0.8, 1
+        size_hint_x: 0.15
+        text_size: self.size
+        halign: 'left'
+        valign: 'middle'
+    Label:
+        text: root.date
+        font_size: '11sp'
+        color: 0.6, 0.6, 0.6, 1
+        size_hint_x: 0.12
+        text_size: self.size
+        halign: 'center'
+        valign: 'middle'
+    Label:
+        text: root.teacher
+        font_size: '11sp'
+        color: 0.65, 0.65, 0.65, 1
+        size_hint_x: 0.2
+        text_size: self.size
+        halign: 'left'
+        valign: 'middle'
+    Label:
+        text: root.desc
+        font_size: '10sp'
+        color: 0.5, 0.5, 0.5, 1
+        size_hint_x: 0.43
+        text_size: self.size
+        halign: 'left'
+        valign: 'middle'
+        shorten: True
+        split_str: ' '
+
+<SubjectCard>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: self.minimum_height
+    padding: "8dp"
+    spacing: "4dp"
+    canvas.before:
+        Color:
+            rgba: 0.15, 0.15, 0.15, 1
+        RoundedRectangle:
+            size: self.size
+            pos: self.pos
+            radius: [10,]
